@@ -66,7 +66,7 @@ class IncrementalIndex:
             return []
         avg_len = self._total_length / n
         scores: dict[str, float] = {}
-        for term in set(tokenize(query)):
+        for term in sorted(set(tokenize(query))):
             docs = self._postings.get(term)
             if not docs:
                 continue
