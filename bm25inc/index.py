@@ -23,6 +23,7 @@ class IncrementalIndex:
         self.k1 = k1
         self.b = b
         self._postings: dict[str, dict[str, int]] = {}
+        self._texts: dict[str, str] = {}
         self._terms: dict[str, list[str]] = {}
         self._lengths: dict[str, int] = {}
         self._total_length = 0
@@ -42,17 +43,22 @@ class IncrementalIndex:
         for term, tf in counts.items():
             self._postings.setdefault(term, {})[doc_id] = tf
         self._terms[doc_id] = list(counts)
+        self._texts[doc_id] = text
         self._lengths[doc_id] = len(tokens)
         self._total_length += len(tokens)
 
     def remove(self, doc_id: str) -> None:
         if doc_id not in self._lengths:
             raise KeyError(f"unknown document id {doc_id!r}")
+        del self._texts[doc_id]
         for term in self._terms.pop(doc_id):
             del self._postings[term][doc_id]
             if not self._postings[term]:
                 del self._postings[term]
         self._total_length -= self._lengths.pop(doc_id)
+
+    def documents(self) -> dict[str, str]:
+        return dict(self._texts)
 
     def search(self, query: str, k: int = 10) -> list[tuple[str, float]]:
         n = len(self._lengths)
